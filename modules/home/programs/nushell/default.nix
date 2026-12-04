@@ -16,6 +16,10 @@
   };
 
   config = lib.mkIf config.my.home.programs.nushell.enable {
-    programs.nushell.enable = true;
+    programs.nushell = {
+      enable = true;
+      # Keep the pre-26.11 behaviour: home-manager does not manage env.nu.
+      loadSessionVariables = false;
+    };
   };
 }
