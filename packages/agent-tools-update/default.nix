@@ -9,6 +9,8 @@ _: {
       runtimeInputs = with pkgs; [
         coreutils
         curl
+        gnutar
+        gzip
         jq
         nodejs_24
         procps
@@ -33,10 +35,10 @@ _: {
         echo "Agent tools update"
         echo "Install prefix: $NPM_CONFIG_PREFIX"
 
-        step "[1/5] Updating Claude Code"
+        step "[1/6] Updating Claude Code"
         npm install --global @anthropic-ai/claude-code@latest
 
-        step "[2/5] Updating Codex"
+        step "[2/6] Updating Codex"
         npm install --global @openai/codex@latest
         if [[ ! -x "$NPM_CONFIG_PREFIX/bin/codex" ]]; then
           echo "Codex installed without an executable at $NPM_CONFIG_PREFIX/bin/codex." >&2
@@ -44,10 +46,18 @@ _: {
         fi
         "$NPM_CONFIG_PREFIX/bin/codex" --version
 
-        step "[3/5] Updating Pi"
+        step "[3/6] Updating Pi"
         npm install --global @earendil-works/pi-coding-agent@latest
 
-        step "[4/5] Updating T3 Code CLI (nightly)"
+        step "[4/6] Updating Antigravity CLI"
+        if [[ -x "$HOME/.local/bin/agy" ]]; then
+          "$HOME/.local/bin/agy" update
+        else
+          echo "Antigravity CLI is not installed. Downloading the official installer..."
+          curl --fail --silent --show-error --location https://antigravity.google/cli/install.sh | bash
+        fi
+
+        step "[5/6] Updating T3 Code CLI (nightly)"
         if [[ -x "$HOME/.local/bin/t3" ]]; then
           "$HOME/.local/bin/t3" update --channel nightly
         else
@@ -71,7 +81,7 @@ _: {
             ;;
         esac
 
-        step "[5/5] Updating T3 Code Desktop"
+        step "[6/6] Updating T3 Code Desktop"
         echo "Querying the latest nightly GitHub release..."
         releases_json="$(curl --fail --silent --show-error --location \
           'https://api.github.com/repos/pingdotgg/t3code/releases?per_page=100')"
