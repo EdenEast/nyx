@@ -21,6 +21,8 @@
         packages = [
           pkgs.agent-tools-update
           pkgs.nodejs_24
+          # The Antigravity desktop app; agent-tools-update installs its CLI.
+          pkgs.antigravity-ide
         ];
         sessionPath = ["$HOME/.local/bin"];
         sessionVariables.NPM_CONFIG_PREFIX = "$HOME/.local";
