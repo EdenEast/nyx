@@ -75,7 +75,10 @@
         android.enable = true;
         node.enable = true;
         python.enable = true;
-        rust.enable = true;
+        rust = {
+          enable = true;
+          sccache.enable = true;
+        };
       };
     };
   };
