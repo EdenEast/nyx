@@ -51,10 +51,33 @@
           '');
         };
       };
-      # One timer fires both pings so the usage windows stay aligned.
+      antigravity-ping = {
+        description = "Start an Antigravity Gemini usage window with a minimal agy prompt";
+        serviceConfig = {
+          Type = "oneshot";
+          WorkingDirectory = "%h";
+          Environment = ["PATH=${pkgs.coreutils}/bin"];
+          TimeoutStartSec = "2min";
+          ExecStart = toString (pkgs.writeShellScript "antigravity-ping" ''
+            # Require subscription OAuth; never fall back to paid API usage.
+            unset GEMINI_API_KEY GOOGLE_API_KEY
+            if ! "$HOME/.local/bin/agy" usage --json | \
+              ${pkgs.jq}/bin/jq -e '.status == "SUCCESS" and (.command.data.groups | length > 0)' >/dev/null; then
+              echo 'Log in to Antigravity with your Google subscription using agy first.' >&2
+              exit 1
+            fi
+            # Gemini models share their own five-hour window, so one Gemini ping starts it.
+            exec "$HOME/.local/bin/agy" \
+              --model gemini-4-hydrogen-low \
+              --print-timeout 90s --disable-slash-commands \
+              --print 'Reply with only OK.'
+          '');
+        };
+      };
+      # One timer fires all pings so the usage windows stay aligned.
       agent-subscription-ping = {
-        description = "Start ChatGPT and Claude usage windows together";
-        wants = ["chatgpt-ping.service" "claude-ping.service"];
+        description = "Start ChatGPT, Claude and Antigravity usage windows together";
+        wants = ["chatgpt-ping.service" "claude-ping.service" "antigravity-ping.service"];
         serviceConfig = {
           Type = "oneshot";
           ExecStart = "${pkgs.coreutils}/bin/true";
@@ -62,7 +85,7 @@
       };
     };
     timers.agent-subscription-ping = {
-      description = "Ping ChatGPT and Claude every five hours";
+      description = "Ping ChatGPT, Claude and Antigravity every five hours";
       timerConfig = {
         OnStartupSec = "5min";
         OnUnitActiveSec = "5h";
