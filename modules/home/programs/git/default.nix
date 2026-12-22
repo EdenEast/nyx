@@ -9,13 +9,15 @@
 
   cfg = config.my.home.programs.git;
 
-  gitIniType = with types; let
-    primitiveType = nullOr (either str (either bool int));
-    multipleType = either primitiveType (listOf primitiveType);
-    sectionType = attrsOf multipleType;
-    supersectionType = attrsOf (either multipleType sectionType);
-  in
-    attrsOf supersectionType;
+  gitIniType =
+    with types;
+    let
+      primitiveType = nullOr (either str (either bool int));
+      multipleType = either primitiveType (listOf primitiveType);
+      sectionType = attrsOf multipleType;
+      supersectionType = attrsOf (either multipleType sectionType);
+    in
+      attrsOf supersectionType;
 
   git-wt = pkgs.writeShellScriptBin "git-wt" (builtins.readFile ./git-wt);
 

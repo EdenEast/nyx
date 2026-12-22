@@ -60,4 +60,3 @@
 #
 # Previous solution
 # - https://discourse.nixos.org/t/best-way-to-remap-caps-lock-to-esc-with-wayland/39707/6
-

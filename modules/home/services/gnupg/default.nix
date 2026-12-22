@@ -4,7 +4,8 @@
   pkgs,
   ...
 }:
-with lib; let
+with lib;
+let
   cfg = config.my.home.services.gnupg;
 
   publicKeyType = types.submodule {
