@@ -64,6 +64,11 @@
       services.gnupg.enable = true;
       programs = {
         fish.enable = true;
+        sccache = {
+          enable = true;
+          cacheSize = "40G";
+          basedirs = ["/home/eden/.t3/worktrees"];
+        };
         git = {
           enable = true;
           name = "EdenEast";
@@ -75,10 +80,7 @@
         android.enable = true;
         node.enable = true;
         python.enable = true;
-        rust = {
-          enable = true;
-          sccache.enable = true;
-        };
+        rust.enable = true;
       };
     };
   };
