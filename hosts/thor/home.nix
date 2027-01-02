@@ -12,13 +12,11 @@
       stateVersion = "26.05";
 
       # Agent CLIs release faster than nixpkgs. npm owns these executables in
-      # ~/.local, while Nix continues to provide their pinned Node runtime.
-      # The node development profile stays off here: its unpinned nodejs would
-      # conflict with nodejs_24 in the same Home Manager profile.
+      # ~/.local, while the node development profile provides their pinned Node
+      # runtime.
       packages = with pkgs; [
         agent-tools-update
         postplan
-        nodejs_24
         chromium
       ];
       sessionPath = ["$HOME/.local/bin"];
@@ -80,6 +78,7 @@
       };
       profiles.development = {
         android.enable = true;
+        node.enable = true;
         python.enable = true;
         rust.enable = true;
       };
